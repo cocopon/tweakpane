@@ -55,6 +55,20 @@ describe(Pane.name, () => {
 		}, TpError);
 	});
 
+	it('should throw a native error for an invalid binding', () => {
+		const pane = new Pane({document: createTestWindow().document});
+
+		try {
+			assert.throws(() => pane.addBinding({value: undefined}, 'value'), {
+				name: 'TpError',
+				message: "No matching controller for 'value'",
+			});
+			assert.throws(() => pane.addBinding({value: undefined}, 'value'), Error);
+		} finally {
+			pane.dispose();
+		}
+	});
+
 	it('should expanded by default', () => {
 		const doc = createTestWindow().document;
 		const c = new Pane({
