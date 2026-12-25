@@ -33,7 +33,7 @@ const CREATE_MESSAGE_MAP: {[key in ErrorType]: CreateMessage<key>} = {
 	shouldneverhappen: () => 'This error should never happen',
 };
 
-export class TpError<T extends ErrorType> {
+export class TpError<T extends ErrorType> extends Error {
 	public static alreadyDisposed(): TpError<'alreadydisposed'> {
 		return new TpError({type: 'alreadydisposed'});
 	}
@@ -75,11 +75,12 @@ export class TpError<T extends ErrorType> {
 	public readonly type: ErrorType;
 
 	constructor(config: Config<T>) {
-		this.message =
+		const message =
 			CREATE_MESSAGE_MAP[config.type](forceCast(config.context)) ??
 			'Unexpected error';
+		super(message);
+		this.message = message;
 		this.name = this.constructor.name;
-		this.stack = new Error(this.message).stack;
 		this.type = config.type;
 	}
 
